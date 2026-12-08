@@ -1,7 +1,8 @@
 """Unit tests for the miio wrapper — focus on error capture and listener wiring.
 
-These tests stub out python-miio's ``Yeelight`` / ``MiotDevice`` so they run
-offline. The point is to verify our wrapper's contract: errors should be
+Most tests stub out python-miio's ``Yeelight`` / ``MiotDevice`` so they run
+offline; constructor regressions use the real classes without sending packets.
+The point is to verify our wrapper's contract: errors should be
 captured into state, listeners should fire, no DeviceException should escape,
 and the right backend should be selected per model id.
 """
@@ -20,6 +21,40 @@ from mi_monitor_light_tray import miio_client
 
 LEGACY_MODEL = "yeelink.light.lamp1"  # legacy backend, 2700-6500K (matches class defaults)
 MIOT_MODEL = "yeelink.light.lamp22"
+
+
+@pytest.mark.parametrize(
+    "model, enable_miot_for_unknown, backend_type",
+    [
+        (LEGACY_MODEL, False, miio_client._LegacyBackend),
+        ("", False, miio_client._LegacyBackend),
+        ("yeelink.light.unknown", False, miio_client._LegacyBackend),
+        (MIOT_MODEL, False, miio_client._MiotBackend),
+        ("xiaomi.light.bar2", False, miio_client._MiotBackend),
+        ("yeelink.light.unknown", True, miio_client._MiotBackend),
+    ],
+)
+@pytest.mark.parametrize("timeout", [miio_client._SEND_TIMEOUT, 1.25])
+def test_real_backend_constructor_applies_transport_timeout(
+    monkeypatch, model, enable_miot_for_unknown, backend_type, timeout,
+):
+    """Catch incompatible constructor arguments hidden by the mock factories."""
+    def no_network(*args, **kwargs):
+        pytest.fail("Backend construction must not send network requests")
+
+    monkeypatch.setattr(miio_client.Device, "send", no_network)
+    backend = miio_client._make_backend(
+        "192.0.2.1", "0" * 32, model,
+        enable_miot_for_unknown=enable_miot_for_unknown,
+        timeout=timeout,
+    )
+    assert isinstance(backend, backend_type)
+    assert backend.device._protocol._timeout == timeout
+
+
+def test_real_legacy_constructor_preserves_default_timeout():
+    backend = miio_client._LegacyBackend("192.0.2.1", "0" * 32, LEGACY_MODEL)
+    assert backend.device._protocol._timeout == miio_client.Yeelight.timeout
 
 
 @pytest.fixture

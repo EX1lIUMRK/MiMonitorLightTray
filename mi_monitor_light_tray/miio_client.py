@@ -124,8 +124,12 @@ class _LegacyBackend:
                  timeout: float | None = None) -> None:
         # python-miio's Yeelight tolerates an empty/unknown model — it only
         # affects an internal spec helper that we silence in __main__.
-        self._dev = Yeelight(ip=ip, token=token, model=model or "",
-                             timeout=timeout)
+        self._dev = Yeelight(ip=ip, token=token, model=model or "")
+        # python-miio 0.5.12's Yeelight constructor does not accept timeout.
+        # Device.timeout is only read during construction, so changing it now
+        # would not affect sends. Update the transport's timeout instead.
+        if timeout is not None:
+            self._dev._protocol._timeout = timeout
 
     @property
     def device(self) -> Device:

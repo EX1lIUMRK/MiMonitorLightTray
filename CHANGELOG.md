@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1
+
+- Fix startup crash on legacy Yeelight (and empty/unknown model fallback): python-miio 0.5.12 `Yeelight` rejects `timeout=` in `__init__`; set transport timeout after construction instead. Thanks [@Koce0](https://github.com/Koce0).
+- CI: install the hashed lock with `python -m pip` (no free `pip upgrade` first) so pip 26.3.1 cannot block installing locked `pip==26.3` and leave pytest missing.
+
 ## 1.6.0
 
 English, Russian, and Chinese. The language is chosen in **Settings → General settings** and in the tray menu: **System default**, **English**, **Русский**, **中文**. The first run, and **System default**, follow the Windows display language (`ru` → Russian, `zh` → Chinese, anything else → English). A tray choice applies and is saved immediately. The settings list previews the language; **Save** keeps it and **Cancel** restores the previous one. Existing configs gain `"language": "auto"`.

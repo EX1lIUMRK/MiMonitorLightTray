@@ -41,8 +41,34 @@
 
 <article class="release release-latest">
     <div class="release-header">
-        <h2>v1.6.0 · 中文 / English / Русский · 令牌加密与可复现构建</h2>
+        <h2>v1.6.1 · Yeelight 启动崩溃修复 · CI 依赖安装</h2>
         <span class="release-tag">● 当前版本</span>
+    </div>
+    <p class="release-date">2026-12 发布</p>
+    <div class="release-body">
+        <p>修复传统 Yeelight（及型号为空/未知时回退 legacy）启动时因 <code>timeout</code> 参数不兼容而崩溃的问题；并修正 Windows CI 在 pip 26.3.1 下无法按 lock 安装依赖的问题。</p>
+        <h3>🐛 修复</h3>
+        <ul>
+            <li>不再向 python-miio 0.5.12 的 <code>Yeelight</code> 构造函数传入 <code>timeout</code>；创建后写入底层通信超时</li>
+            <li>新增离线回归测试覆盖 legacy / 空型号 / 未知型号 / MIoT 路由</li>
+        </ul>
+        <h3>🧹 CI</h3>
+        <ul>
+            <li>用 <code>python -m pip</code> 安装锁定依赖，失败即中断，避免 pytest 未装上</li>
+        </ul>
+    </div>
+    <div class="release-actions">
+        <a class="btn btn-primary btn-sm" data-download href="https://github.com/EX1lIUMRK/MiMonitorLightTray/releases/latest" target="_blank" rel="noopener">下载 EXE</a>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/EX1lIUMRK/MiMonitorLightTray/releases/tag/v1.6.1" target="_blank" rel="noopener">GitHub Release</a>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/EX1lIUMRK/MiMonitorLightTray/compare/v1.6.0...v1.6.1" target="_blank" rel="noopener">Compare</a>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/EX1lIUMRK/MiMonitorLightTray/blob/main/release-notes/RELEASE_NOTES_v1.6.1.md" target="_blank" rel="noopener">Markdown 原文</a>
+    </div>
+</article>
+
+<article class="release">
+    <div class="release-header">
+        <h2>v1.6.0 · 中文 / English / Русский · 令牌加密与可复现构建</h2>
+        <span class="release-tag" style="background: var(--bg-tertiary); color: var(--text-muted);">2026-11</span>
     </div>
     <p class="release-date">2026-11 发布</p>
     <div class="release-body">
@@ -61,7 +87,6 @@
         </ul>
     </div>
     <div class="release-actions">
-        <a class="btn btn-primary btn-sm" data-download href="https://github.com/EX1lIUMRK/MiMonitorLightTray/releases/latest" target="_blank" rel="noopener">下载 EXE</a>
         <a class="btn btn-secondary btn-sm" href="https://github.com/EX1lIUMRK/MiMonitorLightTray/releases/tag/v1.6.0" target="_blank" rel="noopener">GitHub Release</a>
         <a class="btn btn-secondary btn-sm" href="https://github.com/EX1lIUMRK/MiMonitorLightTray/compare/v1.5.4...v1.6.0" target="_blank" rel="noopener">Compare</a>
         <a class="btn btn-secondary btn-sm" href="https://github.com/EX1lIUMRK/MiMonitorLightTray/blob/main/release-notes/RELEASE_NOTES_v1.6.0.md" target="_blank" rel="noopener">Markdown 原文</a>

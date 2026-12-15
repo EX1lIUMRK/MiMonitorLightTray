@@ -199,13 +199,16 @@ class _DeviceSection:
             cached_b = max(MiMonitorLight.BRIGHTNESS_MIN,
                           min(MiMonitorLight.BRIGHTNESS_MAX, cached_b))
             self._brightness_var = tk.IntVar(value=cached_b)
+            lo = MiMonitorLight.BRIGHTNESS_MIN
+            hi = MiMonitorLight.BRIGHTNESS_MAX
             self._brightness_slider = self._build_row(
                 t('亮度'),
                 self._brightness_var,
-                MiMonitorLight.BRIGHTNESS_MIN,
-                MiMonitorLight.BRIGHTNESS_MAX,
+                lo,
+                hi,
                 "",
-                lambda v: self._on_brightness(device.id, int(float(v))))
+                lambda v: self._on_brightness(device.id, int(float(v))),
+                presets=(lo, (lo + hi) // 2, hi))
 
         if device.show_color_temp:
             # Use cached state as initial value.
@@ -222,7 +225,8 @@ class _DeviceSection:
                 lambda v: self._on_color_temp(device.id, int(float(v))))
 
     def _build_row(self, label: str, var: tk.IntVar, from_: int, to: int,
-                   unit: str, cmd: Callable[[str], None]) -> _DarkSlider:
+                   unit: str, cmd: Callable[[str], None],
+                   presets: tuple[int, ...] = ()) -> _DarkSlider:
         row = tk.Frame(self.frame, bg=self.BG)
         row.pack(fill="x", pady=(0, 6))
 
@@ -231,6 +235,18 @@ class _DeviceSection:
         tk.Label(top, text=label, fg=self.MUTED, bg=self.BG,
                  font=("Segoe UI", 9),
                  anchor="w").pack(side="left")
+
+        # Quick presets (e.g. brightness 1 / 50 / 100) — pack right→left so
+        # visual order stays left-to-right.
+        for val in reversed(presets):
+            btn = tk.Label(top, text=str(val), fg=self.MUTED, bg=self.BG,
+                           font=("Segoe UI", 9), padx=4, cursor="hand2")
+            btn.pack(side="right")
+            btn.bind("<Enter>", lambda _e, b=btn: b.configure(fg=self.TEXT))
+            btn.bind("<Leave>", lambda _e, b=btn: b.configure(fg=self.MUTED))
+            btn.bind(
+                "<Button-1>",
+                lambda _e, v=val: self._apply_preset(var, cmd, v))
 
         bot = tk.Frame(row, bg=self.BG)
         bot.pack(fill="x", pady=(2, 0))
@@ -251,6 +267,13 @@ class _DeviceSection:
         var.trace_add("write", _sync)
         _sync()
         return slider
+
+    def _apply_preset(self, var: tk.IntVar, cmd: Callable[[str], None],
+                      value: int) -> None:
+        if self._suppress:
+            return
+        var.set(value)
+        cmd(str(value))
 
     def apply_state(self, state: LightState) -> None:
         self._suppress = True
